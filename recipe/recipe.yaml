@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "10.2.1.post3"
+  version: "10.2.1.post4"
 
 package:
   name: oxipng-pybind
@@ -9,7 +9,7 @@ package:
 
 source:
   url: https://pypi.org/packages/source/o/oxipng-pybind/oxipng_pybind-${{ version }}.tar.gz
-  sha256: 83b9bf41bec302a59027887a918b36763faa460dab222d77ed0b197c2b0130a4
+  sha256: ff2959833ee81eb9e9448e4f770755f7489f95c422384836c44be36f22ad5688
 
 build:
   number: 0
