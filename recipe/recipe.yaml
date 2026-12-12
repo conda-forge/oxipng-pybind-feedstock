@@ -14,8 +14,21 @@ source:
 build:
   number: 0
   script:
-    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
-    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    env:
+      # Work around a Windows SDK/MSVC toolset regression where <stdatomic.h>
+      # requires an explicit C11 (or later) dialect; cc-rs applies CFLAGS
+      # automatically to every C file it compiles.
+      CFLAGS: ${{ "/std:c11" if win else "" }}
+    content:
+      - if: win
+        then:
+          # libdeflate-sys 1.27.0 (as locked upstream) hits the same C11
+          # atomics issue when compiling cpu_features.c; 1.27.1 fixes this by
+          # passing /std:c11 to cl.exe. Bump the lock until upstream releases
+          # with an updated Cargo.lock.
+          - cargo update -p libdeflate-sys --precise 1.27.1
+      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   build:
