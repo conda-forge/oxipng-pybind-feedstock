@@ -1,7 +1,7 @@
 schema_version: 1
 
 context:
-  version: "10.2.1.post3"
+  version: "10.2.1.post4"
 
 package:
   name: oxipng-pybind
@@ -9,13 +9,26 @@ package:
 
 source:
   url: https://pypi.org/packages/source/o/oxipng-pybind/oxipng_pybind-${{ version }}.tar.gz
-  sha256: 83b9bf41bec302a59027887a918b36763faa460dab222d77ed0b197c2b0130a4
+  sha256: ff2959833ee81eb9e9448e4f770755f7489f95c422384836c44be36f22ad5688
 
 build:
   number: 0
   script:
-    - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
-    - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+    env:
+      # Work around a Windows SDK/MSVC toolset regression where <stdatomic.h>
+      # requires an explicit C11 (or later) dialect; cc-rs applies CFLAGS
+      # automatically to every C file it compiles.
+      CFLAGS: ${{ "/std:c11" if win else "" }}
+    content:
+      - if: win
+        then:
+          # libdeflate-sys 1.27.0 (as locked upstream) hits the same C11
+          # atomics issue when compiling cpu_features.c; 1.27.1 fixes this by
+          # passing /std:c11 to cl.exe. Bump the lock until upstream releases
+          # with an updated Cargo.lock.
+          - cargo update -p libdeflate-sys --precise 1.27.1
+      - cargo-bundle-licenses --format yaml --output THIRDPARTY.yml
+      - ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
 
 requirements:
   build:
